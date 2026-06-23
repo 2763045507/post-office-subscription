@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pos.mapper.DeliveryMapper">
+
+    <resultMap id="deliveryVOMap" type="com.pos.vo.DeliveryVO">
+        <id column="id" property="id"/>
+        <result column="order_item_id" property="orderItemId"/>
+        <result column="order_id" property="orderId"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="quarter" property="quarter"/>
+        <result column="delivery_address" property="deliveryAddress"/>
+        <result column="subscriber_name" property="subscriberName"/>
+        <result column="publication_name" property="publicationName"/>
+        <result column="period_type" property="periodType"/>
+        <result column="quantity" property="quantity"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <sql id="deliveryColumns">
+        d.id, d.order_item_id, d.quarter, d.delivery_address, d.quantity, d.status,
+        so.id AS order_id, so.order_no,
+        s.name AS subscriber_name,
+        pub.name AS publication_name, pub.period_type
+    </sql>
+
+    <sql id="deliveryJoins">
+        FROM delivery d
+        LEFT JOIN order_item oi ON oi.id = d.order_item_id
+        LEFT JOIN subscription_order so ON so.id = oi.order_id
+        LEFT JOIN subscriber s ON s.id = so.subscriber_id
+        LEFT JOIN publication pub ON pub.id = oi.publication_id
+    </sql>
+
+    <sql id="deliveryWhere">
+        <where>
+            <if test="params.quarter != null and params.quarter != ''">
+                AND d.quarter = #{params.quarter}
+            </if>
+            <if test="params.address != null and params.address != ''">
+                AND d.delivery_address LIKE CONCAT('%', #{params.address}, '%')
+            </if>
+            <if test="params.status != null and params.status != ''">
+                AND d.status = #{params.status}
+            </if>
+        </where>
+    </sql>
+
+    <select id="selectDeliveryPage" resultMap="deliveryVOMap">
+        SELECT <include refid="deliveryColumns"/>
+        <include refid="deliveryJoins"/>
+        <include refid="deliveryWhere"/>
+        ORDER BY d.quarter DESC, d.delivery_address
+    </select>
+
+    <select id="selectDeliveryList" resultMap="deliveryVOMap">
+        SELECT <include refid="deliveryColumns"/>
+        <include refid="deliveryJoins"/>
+        <include refid="deliveryWhere"/>
+        ORDER BY d.quarter DESC, d.delivery_address
+    </select>
+
+</mapper>

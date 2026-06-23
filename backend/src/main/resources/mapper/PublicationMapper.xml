@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pos.mapper.PublicationMapper">
+
+    <resultMap id="publicationWithPublisher" type="com.pos.entity.Publication">
+        <id column="id" property="id"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="name" property="name"/>
+        <result column="type" property="type"/>
+        <result column="issn_cn" property="issnCn"/>
+        <result column="period_type" property="periodType"/>
+        <result column="unit_price" property="unitPrice"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectPageWithPublisher" resultMap="publicationWithPublisher">
+        SELECT pub.*
+        FROM publication pub
+        ${ew.customSqlSegment}
+    </select>
+
+</mapper>

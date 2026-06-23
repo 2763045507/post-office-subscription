@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pos.mapper.SubscriptionOrderMapper">
+
+    <resultMap id="orderResultMap" type="com.pos.entity.SubscriptionOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="subscriber_id" property="subscriberId"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="subscription_start" property="subscriptionStart"/>
+        <result column="subscription_end" property="subscriptionEnd"/>
+        <result column="status" property="status"/>
+        <result column="delivery_address" property="deliveryAddress"/>
+        <result column="notes" property="notes"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <!-- 多条件订单查询 -->
+    <select id="selectOrderPage" resultMap="orderResultMap">
+        SELECT DISTINCT so.*
+        FROM subscription_order so
+        LEFT JOIN order_item oi ON oi.order_id = so.id
+        LEFT JOIN publication pub ON pub.id = oi.publication_id
+        LEFT JOIN publisher p ON p.id = pub.publisher_id
+        LEFT JOIN subscriber s ON s.id = so.subscriber_id
+        <where>
+            so.status = 'CONFIRMED'
+            <if test="params.orderNo != null and params.orderNo != ''">
+                AND so.order_no LIKE CONCAT('%', #{params.orderNo}, '%')
+            </if>
+            <if test="params.subscriberName != null and params.subscriberName != ''">
+                AND s.name LIKE CONCAT('%', #{params.subscriberName}, '%')
+            </if>
+            <if test="params.publicationName != null and params.publicationName != ''">
+                AND pub.name LIKE CONCAT('%', #{params.publicationName}, '%')
+            </if>
+            <if test="params.publisherName != null and params.publisherName != ''">
+                AND p.name LIKE CONCAT('%', #{params.publisherName}, '%')
+            </if>
+            <if test="params.issnCn != null and params.issnCn != ''">
+                AND pub.issn_cn LIKE CONCAT('%', #{params.issnCn}, '%')
+            </if>
+            <if test="params.year != null">
+                AND YEAR(so.subscription_start) = #{params.year}
+            </if>
+            <if test="params.startDate != null and params.startDate != ''">
+                AND so.subscription_start &gt;= #{params.startDate}
+            </if>
+            <if test="params.endDate != null and params.endDate != ''">
+                AND so.subscription_start &lt;= #{params.endDate}
+            </if>
+        </where>
+        ORDER BY so.created_at DESC
+    </select>
+
+</mapper>
